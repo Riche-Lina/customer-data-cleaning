@@ -408,12 +408,9 @@ This project demonstrates practical skills in:
 ```text
 customer-data-cleaning/
 │
-├── data/
-│   ├── customers_dirty.csv
-│   └── customers_clean.csv
-│
-├── notebooks/
-│   └── customer_cleaning.ipynb
+│   ── customers_dirty.csv
+│   ── customers_clean.csv
+│   ── customer_cleaning.ipynb
 │
 └── README.md
 ```

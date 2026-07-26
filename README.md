@@ -1,42 +1,46 @@
+# Customer Data Cleaning with Python & Pandas
 
-
-## Project Overview
+## 📋 Project Overview
 
 This project focuses on cleaning and validating a messy customer dataset using **Python and Pandas**.
 
-The original dataset contains real-world data quality issues commonly found in business databases, including missing values, inconsistent formatting, invalid dates, inconsistent categorical values, invalid email addresses, inconsistent phone number formats, spelling variations, and noisy text.
+The dataset contains common real-world data quality issues, including missing values, inconsistent formatting, invalid email addresses, inconsistent phone numbers, multiple date formats, spelling variations, and non-standardized categorical values.
 
-The goal of this project was to transform the raw dataset into a cleaner, more consistent, and analysis-ready dataset while documenting the data quality issues and the decisions made during the cleaning process.
+The goal of this project is to transform the raw customer data into a cleaner, more consistent, and analysis-ready dataset while documenting the data cleaning and validation process.
+
+This project is part of my **Data Analyst portfolio** and demonstrates my practical understanding of data preparation and data quality management.
 
 ---
 
-## Objectives
+## 🎯 Objectives
 
 The main objectives of this project were to:
 
 * Inspect the structure and quality of the raw dataset.
 * Identify missing values and inconsistent data.
 * Remove completely empty rows.
-* Validate and clean customer IDs.
+* Clean and validate customer IDs.
+* Standardize first and last names.
 * Clean and validate email addresses.
 * Standardize phone numbers.
 * Standardize country names.
 * Standardize city names.
 * Standardize gender values.
+* Standardize customer account status.
+* Clean and normalize notes.
 * Parse and validate birth dates.
-* Parse registration dates.
+* Parse and validate registration dates.
 * Clean address values.
-* Clean and standardize notes.
 * Handle missing values appropriately.
-* Check for duplicate values and potential duplicate records.
+* Check for duplicate records and duplicate values.
 * Perform a final data quality assessment.
 * Export the cleaned dataset for future analysis.
 
 ---
 
-## Dataset
+## 📊 Dataset Description
 
-The dataset represents customer information and contains the following fields:
+The dataset contains customer records with the following attributes:
 
 | Column              | Description                                 |
 | ------------------- | ------------------------------------------- |
@@ -47,245 +51,304 @@ The dataset represents customer information and contains the following fields:
 | `phone`             | Customer's phone number                     |
 | `gender`            | Customer's gender                           |
 | `birth_date`        | Customer's date of birth                    |
-| `registration_date` | Date the customer registered                |
+| `registration_date` | Customer registration date                  |
 | `country`           | Customer's country                          |
 | `city`              | Customer's city                             |
 | `address`           | Customer's address                          |
-| `is_active`         | Customer's active status                    |
+| `is_active`         | Customer account status                     |
 | `notes`             | Additional customer notes                   |
 
 ---
 
-## Data Quality Issues Identified
+## 🧹 Data Cleaning Process
 
-The initial dataset contained several data quality problems.
+### 1. Initial Data Inspection
 
-### Missing Values
+The dataset was first inspected to understand its structure and identify potential data quality issues.
 
-Missing values were identified across several columns, including:
+The inspection included:
 
-* Email
-* Phone
-* Gender
-* Birth date
-* Registration date
-* Address
-* Notes
-* Active status
+* Checking the number of rows and columns.
+* Reviewing column data types.
+* Checking missing values.
+* Inspecting unique values.
+* Reviewing value distributions.
+* Checking for duplicate records.
+* Identifying inconsistent formats.
 
-Missing values were handled according to the context of each column rather than automatically removing all incomplete records.
-
----
-
-### Customer ID
-
-Customer IDs were inspected and converted to an integer data type.
-
-The dataset was also checked for duplicate customer IDs.
-
-**Result:** Customer IDs were unique in the cleaned dataset.
-
-```python
-customers["customer_id"] = customers["customer_id"].astype(int)
-```
+Completely empty rows were removed before beginning the detailed cleaning process.
 
 ---
 
-### First and Last Names
+### 2. Customer ID Cleaning
 
-Names were cleaned and standardized to improve consistency.
+The `customer_id` column was inspected and converted to an integer data type.
 
-Repeated first and last names were not automatically treated as duplicate customers because different customers can naturally have the same name.
+The dataset was also checked for duplicate customer IDs to ensure that the customer identifier remained unique.
+
+Customer IDs were treated as the main identifier for customer records.
 
 ---
 
-### Email Addresses
+### 3. First and Last Name Cleaning
 
-Email addresses were inspected and validated.
+The `first_name` and `last_name` columns were standardized by:
+
+* Removing leading and trailing whitespace.
+* Collapsing multiple spaces.
+* Applying title case for consistent capitalization.
+* Inspecting values containing unusual characters.
+
+Repeated first or last names were not considered duplicate customer records because different customers can naturally have the same name.
+
+---
+
+### 4. Email Address Cleaning and Validation
+
+Email addresses were cleaned and validated using Python and regular expressions.
 
 The cleaning process included:
 
-* Standardizing email formatting.
-* Identifying invalid email formats.
-* Marking invalid email addresses as missing values.
-* Creating a validation check to distinguish valid and invalid emails.
+* Removing leading and trailing whitespace.
+* Converting email addresses to lowercase.
+* Identifying empty values.
+* Validating email structure using a regular expression.
+* Replacing invalid email addresses with missing values.
+* Rechecking the column after cleaning.
 
-Duplicate email addresses were identified for further investigation rather than automatically deleting records.
+The project also includes an `email_valid` validation step to identify whether an email address matches the expected format.
+
+Duplicate email addresses were inspected rather than automatically removed, as the same email address may potentially be shared by multiple customers.
 
 ---
 
-### Phone Numbers
+### 5. Country Standardization
 
-Phone numbers contained different formats and lengths.
+Country values contained inconsistent representations and spelling variations.
 
 The cleaning process included:
 
-* Removing unnecessary formatting characters.
-* Keeping numeric characters.
-* Standardizing international prefixes.
-* Removing the `00` international dialing prefix where appropriate.
-* Identifying unusually short phone numbers.
-* Treating invalid or unusable phone numbers as missing values.
+* Removing unwanted special characters.
+* Removing leading and trailing whitespace.
+* Converting values to lowercase before standardization.
+* Mapping inconsistent values to standardized country names.
 
-Phone numbers were also checked for duplicate values.
+Examples of standardized values included:
 
-Duplicate phone numbers were not automatically removed because the same phone number may legitimately be shared by multiple customers.
+* `algeria`, `algerie`, `dz` → `Algeria`
+* `egypt`, `egpyt` → `Egypt`
+* `germany`, `germny`, `deutschland` → `Germany`
+* `usa`, `us` → `United States`
+* `uk`, `england`, `britain` → `United Kingdom`
+* `uae`, `emirates` → `United Arab Emirates`
 
----
-
-### Country Names
-
-Country values were inconsistent in the original dataset.
-
-Examples of inconsistencies included:
-
-* Different capitalization.
-* Abbreviations.
-* Alternative country names.
-* Different representations of the same country.
-
-Country names were standardized into consistent categories.
-
-The final dataset contained **9 standardized country categories**.
+This process reduced inconsistencies and made country values more suitable for analysis.
 
 ---
 
-### City Names
+### 6. Phone Number Cleaning
 
-City values were also standardized.
+Phone numbers contained different formats, lengths, and some invalid text values.
 
-The cleaning process addressed:
+The cleaning process included:
 
-* Inconsistent capitalization.
-* Spelling variations.
-* Common misspellings.
+* Identifying phone numbers containing letters.
+* Removing non-numeric characters.
+* Checking phone number lengths.
+* Removing phone numbers with a length of 7.
+* Removing empty phone number values.
+* Removing the international dialing prefix `00` when present.
+* Checking for suspicious phone numbers consisting of repeated digits.
 
-The final dataset contained **15 standardized city categories**.
+Phone numbers were not automatically formatted according to country because the dataset contains customers from multiple countries and the available data was not sufficient to reliably determine the correct local format for every record.
 
-Repeated cities were considered normal because many customers can live in the same city.
+Duplicate phone numbers were inspected rather than automatically deleted because multiple customers may legitimately share a phone number.
 
 ---
 
-### Gender
+### 7. City Standardization
 
-Gender values originally appeared in multiple formats, including:
+City names contained spelling mistakes, inconsistent capitalization, and alternative representations.
 
-* `M`
-* `m`
-* `Male`
-* `male`
-* `MALE`
-* `F`
-* `f`
-* `Female`
-* `female`
-* `FEMALE`
-* `O`
-* `X`
-* `Other`
-* `Unknown`
+The cleaning process included:
 
-The values were standardized into consistent categories:
+* Removing leading and trailing whitespace.
+* Removing unwanted special characters.
+* Standardizing capitalization.
+* Mapping known spelling variations to consistent city names.
+
+Examples included:
+
+* `algeirs`, `algies`, `alger` → `Algiers`
+* `berlinn` → `Berlin`
+* `bosotn` → `Boston`
+* `cairoo`, `kairo` → `Cairo`
+* `chigaco` → `Chicago`
+* `duabi` → `Dubai`
+* `huston` → `Houston`
+* `londonn`, `londres` → `London`
+* `los angelas`, `la` → `Los Angeles`
+* `madird` → `Madrid`
+* `maimi` → `Miami`
+* `newyork`, `ney york` → `New York`
+* `pariss` → `Paris`
+* `seatle` → `Seattle`
+* `torronto` → `Toronto`
+
+The standardized city values can now be used more reliably for grouping and analysis.
+
+---
+
+### 8. Gender Standardization
+
+The `gender` column contained multiple representations.
+
+The cleaning process included:
+
+* Converting values to lowercase.
+* Standardizing abbreviated values.
+
+The following mappings were applied:
+
+* `m` → `male`
+* `f` → `female`
+* `o` → `other`
+* `x` → `other`
+
+The resulting categories were standardized as:
 
 * `male`
 * `female`
 * `other`
-* `unknown`
+* `unknown` / missing values where applicable
 
-This reduced inconsistent representations of the same category.
-
----
-
-### Birth Dates
-
-Birth dates were stored using many different formats, including:
-
-* `YYYY-MM-DD`
-* `DD-MM-YYYY`
-* `DD/MM/YYYY`
-* `YYYYMMDD`
-* Dates written in words
-* Invalid calendar dates
-* Empty values
-* `Unknown`
-* `0000-00-00`
-
-The `dateutil` parser was used to handle multiple date formats.
-
-Invalid or impossible dates were converted to missing values.
-
-The cleaned column was converted to a proper datetime data type.
-
-Example:
-
-```python
-from dateutil.parser import parse
-```
-
-A validation column was also used during the cleaning process to identify successfully parsed dates.
+Repeated gender values are expected and do not represent duplicate customer records.
 
 ---
 
-### Registration Dates
+### 9. Active Status Standardization
 
-Registration dates also appeared in multiple formats.
+The `is_active` column contained several representations of active and inactive statuses.
 
-The dates were parsed and converted into a consistent datetime format to make them suitable for future analysis.
+The following values were standardized:
 
----
-
-### Address
-
-Addresses were inspected for missing values and repeated values.
-
-Repeated addresses were not automatically considered duplicate customers because multiple customers may legitimately share an address.
-
----
-
-### Active Status
-
-The `is_active` column contained multiple representations of the same concepts, including:
+**Active:**
 
 * `yes`
 * `y`
 * `true`
 * `1`
-* `active`
+
+→ `active`
+
+**Inactive:**
+
 * `no`
 * `n`
 * `false`
 * `0`
-* `inactive`
 
-These values were standardized into two consistent categories:
+→ `inactive`
 
-* `active`
-* `inactive`
+This created consistent categories for customer account status.
 
 ---
 
-### Notes
+### 10. Notes Cleaning
 
-The `notes` column contained a large number of missing values and some noisy text.
+The `notes` column contained many missing, empty, and placeholder values.
 
 The cleaning process included:
 
-* Converting empty values to missing values.
-* Standardizing text formatting.
-* Removing unnecessary special characters and emojis where appropriate.
-* Preserving meaningful text.
+* Removing leading and trailing whitespace.
+* Converting text to lowercase.
+* Converting empty strings to missing values.
+* Converting placeholder values such as `-`, `unknown`, `n/a`, and `null` to missing values.
+* Removing unnecessary special characters.
 
-The notes were not analyzed using sentiment analysis because the text did not contain meaningful customer feedback or opinions. The content was mostly random or synthetic text and therefore was treated as noisy data rather than sentiment data.
+The notes were not used for sentiment analysis because the text did not represent meaningful customer feedback or opinions. The content was primarily noisy or synthetic text, so it was treated as a data quality issue rather than a natural language analysis task.
 
 ---
 
-## Duplicate Value Review
+### 11. Birth Date Cleaning
 
-Duplicate values were investigated across the dataset.
+The `birth_date` column contained multiple date formats and invalid values.
 
-It is important to distinguish between **duplicate values** and **duplicate records**.
+Examples of issues included:
 
-Repeated values in the following columns are generally expected:
+* Different date formats.
+* Dates written as text.
+* Invalid calendar dates.
+* Empty values.
+* `Unknown`.
+* `0000-00-00`.
+
+The cleaning process used `dateutil.parser` to support multiple date formats.
+
+The following validation rules were applied:
+
+* Missing values → `NaT`
+* Known invalid values → `NaT`
+* Invalid calendar dates → `NaT`
+* Birth years outside the defined acceptable range → `NaT`
+
+The final values were converted to a proper Pandas datetime format.
+
+---
+
+### 12. Registration Date Cleaning
+
+The `registration_date` column also contained multiple date formats and invalid values.
+
+The cleaning process included:
+
+* Handling missing values.
+* Removing known invalid placeholders.
+* Parsing multiple date formats using `dateutil.parser`.
+* Rejecting invalid calendar dates.
+* Rejecting registration dates before the year 2000.
+* Rejecting registration dates later than the current date.
+* Converting valid values to Pandas datetime format.
+
+This ensures that registration dates are suitable for future time-based analysis.
+
+---
+
+### 13. Address Cleaning
+
+The `address` column was cleaned by:
+
+* Removing leading and trailing whitespace.
+* Replacing empty strings with missing values.
+* Collapsing multiple spaces.
+* Standardizing whitespace across string columns.
+
+Repeated addresses were not automatically treated as duplicate customers because multiple customers may legitimately share the same address.
+
+---
+
+### 14. Final Data Type Optimization
+
+After cleaning, Pandas' `convert_dtypes()` method was used to convert columns to appropriate data types where possible.
+
+Empty strings across the dataset were also replaced with missing values.
+
+The final dataset was then inspected using:
+
+* `info()`
+* Missing value counts
+* Duplicate row checks
+* Duplicate value analysis
+* Descriptive statistics
+* Random samples
+
+---
+
+## 🔍 Duplicate Value Analysis
+
+The project distinguishes between **duplicate values** and **duplicate customer records**.
+
+Repeated values in columns such as:
 
 * First names
 * Last names
@@ -295,23 +358,21 @@ Repeated values in the following columns are generally expected:
 * Birth dates
 * Registration dates
 
-For example, two different customers can have the same first name or live in the same city.
+are generally normal and do not necessarily indicate duplicate customers.
 
-The main areas requiring further investigation were:
+The main areas requiring further investigation are:
 
 * Duplicate email addresses
 * Duplicate phone numbers
 * Duplicate addresses
 
-These values were not automatically deleted because they may legitimately be shared by multiple customers.
+These values were inspected but not automatically removed because they may legitimately be shared by multiple customers.
 
-Customer IDs were checked as the primary identifier, and no duplicate customer IDs were found.
+The `customer_id` column was checked separately as the primary customer identifier.
 
 ---
 
-## Data Cleaning Workflow
-
-The overall workflow was:
+## 🔄 Data Cleaning Workflow
 
 ```text
 Raw Customer Dataset
@@ -320,13 +381,13 @@ Raw Customer Dataset
 Initial Data Inspection
         │
         ▼
-Remove Completely Empty Rows
+Remove Empty Rows
         │
         ▼
 Clean Customer IDs
         │
         ▼
-Clean Names
+Clean First & Last Names
         │
         ▼
 Validate Email Addresses
@@ -335,31 +396,31 @@ Validate Email Addresses
 Standardize Phone Numbers
         │
         ▼
-Standardize Countries
+Standardize Country Names
         │
         ▼
-Standardize Cities
+Standardize City Names
         │
         ▼
 Standardize Gender Values
         │
         ▼
-Parse Birth Dates
-        │
-        ▼
-Parse Registration Dates
-        │
-        ▼
-Clean Addresses
+Standardize Active Status
         │
         ▼
 Clean Notes
         │
         ▼
-Handle Missing Values
+Parse & Validate Birth Dates
         │
         ▼
-Check Duplicates
+Parse & Validate Registration Dates
+        │
+        ▼
+Clean Addresses
+        │
+        ▼
+Optimize Data Types
         │
         ▼
 Final Data Quality Check
@@ -370,10 +431,11 @@ Cleaned Dataset
 
 ---
 
-## Technologies Used
+## 🛠️ Technologies Used
 
 * **Python**
 * **Pandas**
+* **NumPy**
 * **Regular Expressions (Regex)**
 * **python-dateutil**
 * **Jupyter Notebook**
@@ -382,9 +444,9 @@ Cleaned Dataset
 
 ---
 
-## Key Skills Demonstrated
+## 💡 Key Skills Demonstrated
 
-This project demonstrates practical skills in:
+This project demonstrates practical experience with:
 
 * Data inspection
 * Data cleaning
@@ -399,91 +461,93 @@ This project demonstrates practical skills in:
 * Data quality assessment
 * Pandas DataFrames
 * Python functions
-* Basic data engineering concepts
+* Basic data preparation workflows
 
 ---
 
-## Project Structure
+## 📌 Key Learning Outcomes
+
+This project helped me understand that data cleaning is not simply about deleting missing values or duplicates.
+
+A professional data cleaning process requires understanding the context and meaning of each column.
+
+For example:
+
+* Repeated names do not necessarily mean duplicate customers.
+* Multiple customers may share the same city.
+* Multiple customers may share an address or phone number.
+* Missing emails should not automatically lead to deleting customer records.
+* Invalid dates should be identified and handled according to business rules.
+* Missing values should be treated based on the meaning and importance of each field.
+
+The project also demonstrated the importance of **validating data after cleaning rather than assuming that a transformation was successful**.
+
+---
+
+## 🚀 Future Improvements
+
+Future versions of this project could include:
+
+* Recreating the cleaning process using SQL.
+* Performing exploratory data analysis (EDA).
+* Building visualizations using Python.
+* Creating a Power BI dashboard.
+* Adding automated data quality tests.
+* Building a reusable data cleaning pipeline.
+* Storing the cleaned data in a relational SQL database.
+* Comparing the Python and SQL cleaning approaches.
+
+---
+
+## 📂 Project Structure
 
 ```text
 customer-data-cleaning/
 │
-│   ── customers_dirty.csv
-│   ── customers_clean.csv
-│   ── customer_cleaning.ipynb
+├── data/
+│   ├── customers_dirty.csv
+│   └── customers_clean.csv
+│
+├── notebooks/
+│   └── customer_cleaning.ipynb
 │
 └── README.md
 ```
 
 ---
 
-## Before and After
+## ▶️ How to Run
 
-### Before Cleaning
+### Prerequisites
 
-The original dataset contained:
+Install the required Python libraries:
 
-* Inconsistent capitalization.
-* Multiple representations of the same categories.
-* Invalid email addresses.
-* Inconsistent phone number formats.
-* Multiple date formats.
-* Invalid dates.
-* Missing values.
-* Spelling variations in city names.
-* Country name inconsistencies.
-* Noisy text in the notes column.
+```bash
+pip install pandas numpy python-dateutil
+```
 
-### After Cleaning
+### Steps
 
-The cleaned dataset provides:
-
-* Consistent categorical values.
-* Standardized country and city names.
-* Validated email addresses.
-* Standardized phone numbers.
-* Proper datetime columns.
-* Standardized gender categories.
-* Cleaned text fields.
-* Clearly identified missing values.
-* Verified unique customer IDs.
-* Improved overall data consistency.
+1. Clone or download the repository.
+2. Open `customer_cleaning.ipynb` in Jupyter Notebook or VS Code.
+3. Make sure the raw dataset is available in the expected `data/` directory.
+4. Run the notebook cells sequentially.
+5. Review the data quality checks and cleaning results.
+6. Export the cleaned dataset for further analysis.
 
 ---
 
-## Key Learning Outcomes
+## 📄 Project Status
 
-Through this project, I learned that data cleaning is not simply about deleting missing values or duplicates.
+**Status:** Completed — Initial Data Cleaning Project
 
-A professional data cleaning process requires understanding the meaning of each column and making decisions based on the context of the data.
+This project represents my first portfolio project focused on practical data cleaning and data quality using Python and Pandas.
 
-For example:
-
-* A repeated name does not necessarily mean a duplicate customer.
-* A repeated phone number may be shared by family members.
-* A missing email should not automatically result in deleting the customer.
-* An invalid date should be investigated and handled carefully.
-* Missing values should be treated differently depending on the business context.
-
-This project helped me develop a better understanding of **data quality, data validation, and the importance of documenting cleaning decisions**.
+Future improvements will expand the project into SQL-based data cleaning, exploratory data analysis, visualization, and business intelligence.
 
 ---
 
-## Future Improvements
-
-Future versions of this project could include:
-
-* Repeating the cleaning process using SQL.
-* Performing exploratory data analysis (EDA).
-* Creating visualizations using Python.
-* Building a Power BI dashboard.
-* Adding automated data quality checks.
-* Creating a reusable data cleaning pipeline.
-* Connecting the cleaned dataset to a relational SQL database.
-
----
-
-## Author
+## 👩‍💻 Author
 
 **Riche Lina**
 

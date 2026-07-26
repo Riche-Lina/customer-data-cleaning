@@ -488,6 +488,6 @@ Future versions of this project could include:
 
 ## Author
 
-**Rich Lina**
+**Riche Lina**
 
 Aspiring Data Analyst with a background in Statistics and Applied Economics, interested in data analytics, business intelligence, Python, SQL, and data-driven decision making.
